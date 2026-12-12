@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="watch_face_name">JARVIS Global HUD</string>
+    <string name="cfg_theme_name">Tema Visual</string>
+    <string name="theme_jarvis">JARVIS ORIGINAL</string>
+    <string name="theme_iron_man">IRON MAN</string>
+    <string name="theme_cyberpunk">CYBERPUNK</string>
+    <string name="theme_military">MILITARY</string>
+    <string name="theme_ice">ICE</string>
+
+    <string name="cfg_anim_name">Nível de Animação</string>
+    <string name="anim_eco">ECO</string>
+    <string name="anim_normal">NORMAL</string>
+    <string name="anim_turbo">TURBO</string>
+
+    <string name="cfg_seconds_name">Exibir Segundos</string>
+    <string name="cfg_aod_map_name">Mapa no Modo AOD</string>
+    <string name="cfg_tz_name">Fuso Horário Secundário</string>
+    <string name="tz_utc">UTC</string>
+    <string name="tz_nyc">Nova York</string>
+    <string name="tz_lon">Londres</string>
+
+    <string name="slot_weather">Meteorologia</string>
+    <string name="slot_usd">Dólar USD/BRL</string>
+    <string name="slot_btc">Bitcoin (BTC)</string>
+    <string name="slot_btc_spark">Minigráfico BTC</string>
+    <string name="slot_chart">Gráfico Dinâmico</string>
+    <string name="slot_rotating">Telemetria Rotativa</string>
+    <string name="slot_sync">Sincronização</string>
+</resources>

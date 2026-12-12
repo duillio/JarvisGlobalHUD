@@ -1,0 +1,30 @@
+# Gradle & Android build artifacts
+.gradle/
+build/
+**/build/
+captures/
+.navigation/
+output.json
+
+# Local machine configuration & signing credentials
+local.properties
+keystore.properties
+*.jks
+*.keystore
+*.p12
+*.pem
+.env
+.env.*
+
+# IDE files
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Compiled APK outputs (distributed via GitHub Releases)
+dist/
+*.apk
+*.aab
+*.class

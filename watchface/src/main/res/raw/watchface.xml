@@ -1,0 +1,555 @@
+<?xml version="1.0" encoding="utf-8"?>
+<WatchFace width="480" height="480" clipShape="CIRCLE">
+    <Metadata key="CLOCK_TYPE" value="DIGITAL" />
+    <Metadata key="PREVIEW_TIME" value="10:39:00" />
+    <Metadata key="STEP_GOAL" value="10000" />
+
+    <UserConfigurations>
+        <ColorConfiguration id="theme" displayName="cfg_theme_name" defaultValue="jarvis_original">
+            <ColorOption id="jarvis_original" displayName="theme_jarvis" colors="#FFFF9E1B #FF00E5FF #FF2979FF" />
+            <ColorOption id="iron_man" displayName="theme_iron_man" colors="#FFFF2A2A #FFFFD54F #FFFF5252" />
+            <ColorOption id="cyberpunk" displayName="theme_cyberpunk" colors="#FFFF2EC4 #FF9D4EDD #FF00BBF9" />
+            <ColorOption id="military" displayName="theme_military" colors="#FF66BB6A #FFFFB300 #FF43A047" />
+            <ColorOption id="ice" displayName="theme_ice" colors="#FFE0F7FA #FF4FC3F7 #FF81D4FA" />
+        </ColorConfiguration>
+
+        <ListConfiguration id="anim_level" displayName="cfg_anim_name" defaultValue="normal">
+            <ListOption id="eco" displayName="anim_eco" />
+            <ListOption id="normal" displayName="anim_normal" />
+            <ListOption id="turbo" displayName="anim_turbo" />
+        </ListConfiguration>
+
+        <BooleanConfiguration id="show_seconds" displayName="cfg_seconds_name" defaultValue="FALSE" />
+        <BooleanConfiguration id="show_aod_map" displayName="cfg_aod_map_name" defaultValue="TRUE" />
+
+        <ListConfiguration id="secondary_tz" displayName="cfg_tz_name" defaultValue="utc">
+            <ListOption id="utc" displayName="tz_utc" />
+            <ListOption id="nyc" displayName="tz_nyc" />
+            <ListOption id="lon" displayName="tz_lon" />
+        </ListConfiguration>
+    </UserConfigurations>
+
+    <Scene backgroundColor="#FF000000">
+        <!-- ============================================================= -->
+        <!-- INTERACTIVE MODE LAYER (hidden in Ambient / AOD)              -->
+        <!-- ============================================================= -->
+        <Group name="interactive_hud" x="0" y="0" width="480" height="480" alpha="255">
+            <Variant mode="AMBIENT" target="alpha" value="0" />
+
+            <!-- Structural dark metallic chrome -->
+            <PartImage x="0" y="0" width="480" height="480">
+                <Image resource="hud_base_chrome" />
+            </PartImage>
+
+            <!-- Theme-tinted primary HUD glow frame -->
+            <PartImage x="0" y="0" width="480" height="480" tintColor="[CONFIGURATION.theme.0]">
+                <Image resource="hud_glow_primary" />
+            </PartImage>
+
+            <!-- Theme-tinted secondary HUD glow accents -->
+            <PartImage x="0" y="0" width="480" height="480" tintColor="[CONFIGURATION.theme.1]">
+                <Image resource="hud_glow_secondary" />
+            </PartImage>
+
+            <!-- ========================================================= -->
+            <!-- CENTER: HOLOGRAPHIC WORLD MAP + DAY/NIGHT + RADAR + ARCS  -->
+            <!-- ========================================================= -->
+            <Group name="world_map_container" x="80" y="158" width="320" height="156">
+                <!-- Base dot-matrix holographic continents (Brazil highlighted) -->
+                <PartImage x="0" y="0" width="320" height="156" alpha="245">
+                    <Image resource="world_map_hologram" />
+                </PartImage>
+
+                <!-- Dynamic solar day/night terminator band shifted by UTC time -->
+                <PartImage x="0" y="0" width="320" height="156" alpha="160">
+                    <Transform target="x" value="(([HOUR_0_23] * 60 + [MINUTE]) / 1440.0) * 160 - 80" />
+                    <Image resource="hud_day_night_band" />
+                </PartImage>
+
+                <!-- Animations active in NORMAL & TURBO modes -->
+                <ListConfiguration id="anim_level">
+                    <ListOption id="normal">
+                        <!-- Smooth declarative rotating radar sweep -->
+                        <PartImage x="84" y="2" width="152" height="152" pivotX="0.5" pivotY="0.5" alpha="175" tintColor="[CONFIGURATION.theme.1]">
+                            <Transform target="angle" value="([UTC_TIMESTAMP] / 16) % 360" />
+                            <Image resource="hud_radar_sweep" />
+                        </PartImage>
+                        <!-- Network particles & hub ripple sequence -->
+                        <PartAnimatedImage x="0" y="0" width="320" height="156" alpha="220">
+                            <AnimationController play="ON_VISIBLE" repeat="TRUE" />
+                            <ImageResources>
+                                <Image resource="anim_network_0" />
+                                <Image resource="anim_network_1" />
+                                <Image resource="anim_network_2" />
+                                <Image resource="anim_network_3" />
+                                <Image resource="anim_network_4" />
+                                <Image resource="anim_network_5" />
+                                <Image resource="anim_network_6" />
+                                <Image resource="anim_network_7" />
+                            </ImageResources>
+                        </PartAnimatedImage>
+                    </ListOption>
+
+                    <ListOption id="turbo">
+                        <!-- Faster dual-speed radar sweep + brighter particles + Brazil hub pulse -->
+                        <PartImage x="84" y="2" width="152" height="152" pivotX="0.5" pivotY="0.5" alpha="225" tintColor="[CONFIGURATION.theme.1]">
+                            <Transform target="angle" value="([UTC_TIMESTAMP] / 9) % 360" />
+                            <Image resource="hud_radar_sweep" />
+                        </PartImage>
+                        <PartAnimatedImage x="0" y="0" width="320" height="156" alpha="255">
+                            <AnimationController play="ON_VISIBLE" repeat="TRUE" />
+                            <ImageResources>
+                                <Image resource="anim_network_0" />
+                                <Image resource="anim_network_1" />
+                                <Image resource="anim_network_2" />
+                                <Image resource="anim_network_3" />
+                                <Image resource="anim_network_4" />
+                                <Image resource="anim_network_5" />
+                                <Image resource="anim_network_6" />
+                                <Image resource="anim_network_7" />
+                            </ImageResources>
+                        </PartAnimatedImage>
+                        <!-- Sao Paulo / Brazil pulsing halo -->
+                        <PartImage x="74" y="90" width="48" height="48" pivotX="0.5" pivotY="0.5" tintColor="[CONFIGURATION.theme.0]">
+                            <Transform target="scaleX" value="0.6 + 0.6 * (([UTC_TIMESTAMP] % 1600) / 1600.0)" />
+                            <Transform target="scaleY" value="0.6 + 0.6 * (([UTC_TIMESTAMP] % 1600) / 1600.0)" />
+                            <Transform target="alpha" value="230 * (1.0 - (([UTC_TIMESTAMP] % 1600) / 1600.0))" />
+                            <Image resource="hud_pulse_ring" />
+                        </PartImage>
+                    </ListOption>
+                </ListConfiguration>
+            </Group>
+
+            <!-- ========================================================= -->
+            <!-- TOP-LEFT: DIGITAL CLOCK (24H) + OPTIONAL SECONDS + DATE   -->
+            <!-- ========================================================= -->
+            <DigitalClock x="82" y="76" width="146" height="52">
+                <TimeText format="HH:mm" hourFormat="24" x="0" y="0" width="146" height="52" align="CENTER">
+                    <Font family="SYNC_TO_DEVICE" size="42" weight="BOLD" color="#FFFFFFFF" />
+                </TimeText>
+            </DigitalClock>
+
+            <BooleanConfiguration id="show_seconds">
+                <BooleanOption id="TRUE">
+                    <PartText x="192" y="109" width="34" height="18">
+                        <Text align="CENTER">
+                            <Font family="SYNC_TO_DEVICE" size="12" weight="BOLD" color="[CONFIGURATION.theme.1]">
+                                <Template>:%s<Parameter expression="[SECOND_Z]" /></Template>
+                            </Font>
+                        </Text>
+                    </PartText>
+                </BooleanOption>
+            </BooleanConfiguration>
+
+            <!-- Date PT-BR (e.g., SAB 12 DEZ) -->
+            <PartText x="82" y="133" width="146" height="22">
+                <Text align="CENTER">
+                    <Font family="SYNC_TO_DEVICE" size="14" weight="BOLD" color="[CONFIGURATION.theme.0]">
+                        <Template>%s %s %s
+                            <Parameter expression="[DAY_OF_WEEK_S]" />
+                            <Parameter expression="[DAY_Z]" />
+                            <Parameter expression="[MONTH_S]" />
+                        </Template>
+                    </Font>
+                </Text>
+            </PartText>
+
+            <!-- ========================================================= -->
+            <!-- TOP-RIGHT: BATTERY, HEART RATE, STEPS + SEGMENTED BARS    -->
+            <!-- ========================================================= -->
+            <!-- Row 1: Battery -->
+            <PartImage x="244" y="77" width="18" height="18">
+                <Image resource="ic_hud_batt" />
+            </PartImage>
+            <PartText x="263" y="78" width="76" height="18">
+                <Text align="START">
+                    <Font family="SYNC_TO_DEVICE" size="11" weight="BOLD" color="#FFFFFFFF">
+                        <Template>BAT %s%%<Parameter expression="[BATTERY_PERCENT]" /></Template>
+                    </Font>
+                </Text>
+            </PartText>
+            <!-- Dynamic Battery Bar with 3-tier color (>50% green, 20-50% yellow, <20% red) -->
+            <Condition>
+                <Expressions>
+                    <Expression name="batt_high">[BATTERY_PERCENT] &gt; 50</Expression>
+                    <Expression name="batt_mid">[BATTERY_PERCENT] &gt;= 20 &amp;&amp; [BATTERY_PERCENT] &lt;= 50</Expression>
+                </Expressions>
+                <Compare expression="batt_high">
+                    <PartDraw x="342" y="80" width="60" height="12">
+                        <Rectangle x="0" y="0" width="60" height="12">
+                            <Transform target="width" value="([BATTERY_PERCENT] / 100.0) * 60" />
+                            <Fill color="#FF2EE56B" />
+                        </Rectangle>
+                    </PartDraw>
+                </Compare>
+                <Compare expression="batt_mid">
+                    <PartDraw x="342" y="80" width="60" height="12">
+                        <Rectangle x="0" y="0" width="60" height="12">
+                            <Transform target="width" value="([BATTERY_PERCENT] / 100.0) * 60" />
+                            <Fill color="#FFFFCA28" />
+                        </Rectangle>
+                    </PartDraw>
+                </Compare>
+                <Default>
+                    <PartDraw x="342" y="80" width="60" height="12">
+                        <Rectangle x="0" y="0" width="60" height="12">
+                            <Transform target="width" value="([BATTERY_PERCENT] / 100.0) * 60" />
+                            <Fill color="#FFFF3B30" />
+                        </Rectangle>
+                    </PartDraw>
+                </Default>
+            </Condition>
+
+            <!-- Row 2: Heart Rate -->
+            <PartImage x="244" y="105" width="18" height="18" pivotX="0.5" pivotY="0.5">
+                <Transform target="scaleX" value="0.9 + 0.16 * (([UTC_TIMESTAMP] % 900) / 900.0)" />
+                <Transform target="scaleY" value="0.9 + 0.16 * (([UTC_TIMESTAMP] % 900) / 900.0)" />
+                <Image resource="ic_hud_heart" />
+            </PartImage>
+            <Condition>
+                <Expressions>
+                    <Expression name="hr_valid">[HEALTH.HEART_RATE] &gt; 0</Expression>
+                </Expressions>
+                <Compare expression="hr_valid">
+                    <PartText x="263" y="106" width="78" height="18">
+                        <Text align="START">
+                            <Font family="SYNC_TO_DEVICE" size="11" weight="BOLD" color="#FFFFFFFF">
+                                <Template>FC %s<Parameter expression="[HEALTH.HEART_RATE]" /></Template>
+                            </Font>
+                        </Text>
+                    </PartText>
+                    <PartDraw x="342" y="108" width="60" height="12">
+                        <Rectangle x="0" y="0" width="60" height="12">
+                            <Transform target="width" value="clamp(([HEALTH.HEART_RATE] / 180.0) * 60, 4, 60)" />
+                            <Fill color="#FFFF8C1A" />
+                        </Rectangle>
+                    </PartDraw>
+                </Compare>
+                <Default>
+                    <PartText x="263" y="106" width="78" height="18">
+                        <Text align="START">
+                            <Font family="SYNC_TO_DEVICE" size="11" weight="BOLD" color="#FF8E9AA8">
+                                <Template>FC --</Template>
+                            </Font>
+                        </Text>
+                    </PartText>
+                </Default>
+            </Condition>
+
+            <!-- Row 3: Steps -->
+            <PartImage x="244" y="133" width="18" height="18">
+                <Image resource="ic_hud_steps" />
+            </PartImage>
+            <PartText x="263" y="134" width="78" height="18">
+                <Text align="START">
+                    <Font family="SYNC_TO_DEVICE" size="11" weight="BOLD" color="#FFFFFFFF">
+                        <Template>%s<Parameter expression="[HEALTH.STEP_COUNT]" /></Template>
+                    </Font>
+                </Text>
+            </PartText>
+            <PartDraw x="342" y="136" width="60" height="12">
+                <Rectangle x="0" y="0" width="60" height="12">
+                    <Transform target="width" value="clamp(([HEALTH.STEP_COUNT] / 10000.0) * 60, 2, 60)" />
+                    <Fill color="[CONFIGURATION.theme.1]" />
+                </Rectangle>
+            </PartDraw>
+
+            <!-- ========================================================= -->
+            <!-- LEFT UPPER: WEATHER COMPLICATION SLOT (ID 1)              -->
+            <!-- ========================================================= -->
+            <PartImage x="38" y="216" width="22" height="22">
+                <Image resource="ic_hud_rain" />
+            </PartImage>
+            <ComplicationSlot x="58" y="208" width="52" height="48" slotId="1" name="slot_weather" supportedTypes="SHORT_TEXT">
+                <BoundingBox x="0" y="0" width="52" height="48" />
+                <DefaultProviderPolicy
+                    primaryProvider="com.duillio.jarvisglobalhud/com.duillio.jarvisglobalhud.wear.complications.WeatherComplicationService"
+                    primaryProviderType="SHORT_TEXT"
+                    defaultSystemProvider="WATCH_BATTERY"
+                    defaultSystemProviderType="SHORT_TEXT" />
+                <Complication type="SHORT_TEXT">
+                    <PartText x="0" y="4" width="52" height="20">
+                        <Text align="CENTER">
+                            <Font family="SYNC_TO_DEVICE" size="11" weight="BOLD" color="[CONFIGURATION.theme.1]">
+                                <Template>%s<Parameter expression="[COMPLICATION.TITLE]" /></Template>
+                            </Font>
+                        </Text>
+                    </PartText>
+                    <PartText x="0" y="24" width="52" height="22">
+                        <Text align="CENTER">
+                            <Font family="SYNC_TO_DEVICE" size="13" weight="BOLD" color="#FFFFFFFF">
+                                <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
+                            </Font>
+                        </Text>
+                    </PartText>
+                </Complication>
+            </ComplicationSlot>
+
+            <!-- ========================================================= -->
+            <!-- LEFT LOWER: USD/BRL COMPLICATION SLOT (ID 2)              -->
+            <!-- ========================================================= -->
+            <PartImage x="38" y="278" width="20" height="20">
+                <Image resource="ic_hud_usd" />
+            </PartImage>
+            <ComplicationSlot x="56" y="268" width="54" height="48" slotId="2" name="slot_usd" supportedTypes="SHORT_TEXT">
+                <BoundingBox x="0" y="0" width="54" height="48" />
+                <DefaultProviderPolicy
+                    primaryProvider="com.duillio.jarvisglobalhud/com.duillio.jarvisglobalhud.wear.complications.UsdComplicationService"
+                    primaryProviderType="SHORT_TEXT"
+                    defaultSystemProvider="DATE"
+                    defaultSystemProviderType="SHORT_TEXT" />
+                <Complication type="SHORT_TEXT">
+                    <PartText x="0" y="4" width="54" height="18">
+                        <Text align="CENTER">
+                            <Font family="SYNC_TO_DEVICE" size="10" weight="BOLD" color="#FF30E87A">
+                                <Template>%s<Parameter expression="[COMPLICATION.TITLE]" /></Template>
+                            </Font>
+                        </Text>
+                    </PartText>
+                    <PartText x="0" y="22" width="54" height="22">
+                        <Text align="CENTER">
+                            <Font family="SYNC_TO_DEVICE" size="13" weight="BOLD" color="#FFFFFFFF">
+                                <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
+                            </Font>
+                        </Text>
+                    </PartText>
+                </Complication>
+            </ComplicationSlot>
+
+            <!-- ========================================================= -->
+            <!-- RIGHT PANEL: BITCOIN PRICE + 24H CHANGE + SPARKLINE       -->
+            <!-- ========================================================= -->
+            <PartImage x="372" y="211" width="18" height="18">
+                <Image resource="ic_hud_btc" />
+            </PartImage>
+            <ComplicationSlot x="368" y="208" width="76" height="66" slotId="3" name="slot_btc" supportedTypes="SHORT_TEXT LONG_TEXT">
+                <BoundingBox x="0" y="0" width="76" height="66" />
+                <DefaultProviderPolicy
+                    primaryProvider="com.duillio.jarvisglobalhud/com.duillio.jarvisglobalhud.wear.complications.BtcComplicationService"
+                    primaryProviderType="SHORT_TEXT"
+                    defaultSystemProvider="STEP_COUNT"
+                    defaultSystemProviderType="SHORT_TEXT" />
+                <Complication type="SHORT_TEXT">
+                    <PartText x="18" y="2" width="54" height="18">
+                        <Text align="CENTER">
+                            <Font family="SYNC_TO_DEVICE" size="11" weight="BOLD" color="[CONFIGURATION.theme.0]">
+                                <Template>%s<Parameter expression="[COMPLICATION.TITLE]" /></Template>
+                            </Font>
+                        </Text>
+                    </PartText>
+                    <PartText x="2" y="24" width="72" height="36">
+                        <Text align="CENTER" maxLines="2">
+                            <Font family="SYNC_TO_DEVICE" size="12" weight="BOLD" color="#FFFFFFFF">
+                                <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
+                            </Font>
+                        </Text>
+                    </PartText>
+                </Complication>
+                <Complication type="LONG_TEXT">
+                    <PartText x="2" y="22" width="72" height="40">
+                        <Text align="CENTER" maxLines="2">
+                            <Font family="SYNC_TO_DEVICE" size="11" weight="BOLD" color="#FFFFFFFF">
+                                <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
+                            </Font>
+                        </Text>
+                    </PartText>
+                </Complication>
+            </ComplicationSlot>
+
+            <!-- BTC Mini Sparkline Slot (ID 4) -->
+            <ComplicationSlot x="370" y="274" width="72" height="30" slotId="4" name="slot_btc_spark" supportedTypes="SMALL_IMAGE">
+                <BoundingBox x="0" y="0" width="72" height="30" />
+                <DefaultProviderPolicy
+                    primaryProvider="com.duillio.jarvisglobalhud/com.duillio.jarvisglobalhud.wear.complications.BtcSparklineComplicationService"
+                    primaryProviderType="SMALL_IMAGE"
+                    defaultSystemProvider="EMPTY"
+                    defaultSystemProviderType="EMPTY" />
+                <Complication type="SMALL_IMAGE">
+                    <PartImage x="0" y="0" width="72" height="30">
+                        <Image resource="[COMPLICATION.SMALL_IMAGE]" />
+                    </PartImage>
+                </Complication>
+            </ComplicationSlot>
+
+            <!-- ========================================================= -->
+            <!-- LOWER-CENTER: DYNAMIC BAR CHART (ID 5) + FALLBACK BARS    -->
+            <!-- ========================================================= -->
+            <PartImage x="130" y="312" width="220" height="36" alpha="165">
+                <Image resource="hud_bars_deco" />
+            </PartImage>
+            <ComplicationSlot x="130" y="312" width="220" height="36" slotId="5" name="slot_chart" supportedTypes="SMALL_IMAGE">
+                <BoundingBox x="0" y="0" width="220" height="36" />
+                <DefaultProviderPolicy
+                    primaryProvider="com.duillio.jarvisglobalhud/com.duillio.jarvisglobalhud.wear.complications.DynamicChartComplicationService"
+                    primaryProviderType="SMALL_IMAGE"
+                    defaultSystemProvider="EMPTY"
+                    defaultSystemProviderType="EMPTY" />
+                <Complication type="SMALL_IMAGE">
+                    <PartImage x="0" y="0" width="220" height="36">
+                        <Image resource="[COMPLICATION.SMALL_IMAGE]" />
+                    </PartImage>
+                </Complication>
+            </ComplicationSlot>
+
+            <!-- ========================================================= -->
+            <!-- BOTTOM STRIP: ROTATING INFO (ID 6), SYNC (ID 7), WORLD TZ -->
+            <!-- ========================================================= -->
+            <PartImage x="76" y="365" width="20" height="20">
+                <Image resource="ic_hud_globe" />
+            </PartImage>
+            <ComplicationSlot x="98" y="356" width="90" height="40" slotId="6" name="slot_rotating" supportedTypes="SHORT_TEXT LONG_TEXT">
+                <BoundingBox x="0" y="0" width="90" height="40" />
+                <DefaultProviderPolicy
+                    primaryProvider="com.duillio.jarvisglobalhud/com.duillio.jarvisglobalhud.wear.complications.RotatingTelemetryComplicationService"
+                    primaryProviderType="SHORT_TEXT"
+                    defaultSystemProvider="DAY_AND_DATE"
+                    defaultSystemProviderType="SHORT_TEXT" />
+                <Complication type="SHORT_TEXT">
+                    <PartText x="0" y="3" width="90" height="16">
+                        <Text align="CENTER">
+                            <Font family="SYNC_TO_DEVICE" size="10" weight="BOLD" color="[CONFIGURATION.theme.1]">
+                                <Template>%s<Parameter expression="[COMPLICATION.TITLE]" /></Template>
+                            </Font>
+                        </Text>
+                    </PartText>
+                    <PartText x="0" y="19" width="90" height="18">
+                        <Text align="CENTER">
+                            <Font family="SYNC_TO_DEVICE" size="11" weight="BOLD" color="#FFFFFFFF">
+                                <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
+                            </Font>
+                        </Text>
+                    </PartText>
+                </Complication>
+                <Complication type="LONG_TEXT">
+                    <PartText x="0" y="8" width="90" height="24">
+                        <Text align="CENTER" maxLines="2">
+                            <Font family="SYNC_TO_DEVICE" size="10" weight="BOLD" color="#FFFFFFFF">
+                                <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
+                            </Font>
+                        </Text>
+                    </PartText>
+                </Complication>
+            </ComplicationSlot>
+
+            <!-- Center Bottom: Sync Status & Last Update (ID 7) -->
+            <PartImage x="196" y="365" width="18" height="18">
+                <Image resource="ic_hud_sync" />
+            </PartImage>
+            <ComplicationSlot x="216" y="356" width="88" height="40" slotId="7" name="slot_sync" supportedTypes="SHORT_TEXT">
+                <BoundingBox x="0" y="0" width="88" height="40" />
+                <DefaultProviderPolicy
+                    primaryProvider="com.duillio.jarvisglobalhud/com.duillio.jarvisglobalhud.wear.complications.SyncStatusComplicationService"
+                    primaryProviderType="SHORT_TEXT"
+                    defaultSystemProvider="TIME_AND_DATE"
+                    defaultSystemProviderType="SHORT_TEXT" />
+                <Complication type="SHORT_TEXT">
+                    <PartText x="0" y="3" width="88" height="16">
+                        <Text align="CENTER">
+                            <Font family="SYNC_TO_DEVICE" size="10" weight="BOLD" color="#FF2EE56B">
+                                <Template>%s<Parameter expression="[COMPLICATION.TITLE]" /></Template>
+                            </Font>
+                        </Text>
+                    </PartText>
+                    <PartText x="0" y="19" width="88" height="18">
+                        <Text align="CENTER">
+                            <Font family="SYNC_TO_DEVICE" size="11" weight="BOLD" color="#FFFFFFFF">
+                                <Template>%s<Parameter expression="[COMPLICATION.TEXT]" /></Template>
+                            </Font>
+                        </Text>
+                    </PartText>
+                </Complication>
+            </ComplicationSlot>
+
+            <!-- Right Bottom: Secondary World Timezone (UTC / NYC / LON) -->
+            <ListConfiguration id="secondary_tz">
+                <ListOption id="utc">
+                    <PartText x="310" y="358" width="96" height="16">
+                        <Text align="CENTER">
+                            <Font family="SYNC_TO_DEVICE" size="10" weight="BOLD" color="[CONFIGURATION.theme.0]">
+                                <Template>UTC</Template>
+                            </Font>
+                        </Text>
+                    </PartText>
+                    <DigitalClock x="310" y="373" width="96" height="22" timeZone="UTC">
+                        <TimeText format="HH:mm" hourFormat="24" x="0" y="0" width="96" height="22" align="CENTER">
+                            <Font family="SYNC_TO_DEVICE" size="14" weight="BOLD" color="[CONFIGURATION.theme.0]" />
+                        </TimeText>
+                    </DigitalClock>
+                </ListOption>
+                <ListOption id="nyc">
+                    <PartText x="310" y="358" width="96" height="16">
+                        <Text align="CENTER">
+                            <Font family="SYNC_TO_DEVICE" size="10" weight="BOLD" color="[CONFIGURATION.theme.0]">
+                                <Template>NYC</Template>
+                            </Font>
+                        </Text>
+                    </PartText>
+                    <DigitalClock x="310" y="373" width="96" height="22" timeZone="America/New_York">
+                        <TimeText format="HH:mm" hourFormat="24" x="0" y="0" width="96" height="22" align="CENTER">
+                            <Font family="SYNC_TO_DEVICE" size="14" weight="BOLD" color="[CONFIGURATION.theme.0]" />
+                        </TimeText>
+                    </DigitalClock>
+                </ListOption>
+                <ListOption id="lon">
+                    <PartText x="310" y="358" width="96" height="16">
+                        <Text align="CENTER">
+                            <Font family="SYNC_TO_DEVICE" size="10" weight="BOLD" color="[CONFIGURATION.theme.0]">
+                                <Template>LON</Template>
+                            </Font>
+                        </Text>
+                    </PartText>
+                    <DigitalClock x="310" y="373" width="96" height="22" timeZone="Europe/London">
+                        <TimeText format="HH:mm" hourFormat="24" x="0" y="0" width="96" height="22" align="CENTER">
+                            <Font family="SYNC_TO_DEVICE" size="14" weight="BOLD" color="[CONFIGURATION.theme.0]" />
+                        </TimeText>
+                    </DigitalClock>
+                </ListOption>
+            </ListConfiguration>
+        </Group>
+
+        <!-- ============================================================= -->
+        <!-- ALWAYS-ON DISPLAY (AOD) LAYER — BURN-IN SAFE, <10MB, NO ANIM  -->
+        <!-- ============================================================= -->
+        <Group name="aod_hud" x="0" y="0" width="480" height="480" alpha="0">
+            <Variant mode="AMBIENT" target="alpha" value="255" />
+
+            <!-- Optional ultra-dim world map -->
+            <BooleanConfiguration id="show_aod_map">
+                <BooleanOption id="TRUE">
+                    <PartImage x="80" y="176" width="320" height="156" alpha="115">
+                        <Image resource="world_map_aod" />
+                    </PartImage>
+                </BooleanOption>
+            </BooleanConfiguration>
+
+            <!-- High-legibility dimmed digital clock -->
+            <DigitalClock x="90" y="84" width="300" height="62">
+                <TimeText format="HH:mm" hourFormat="24" x="0" y="0" width="300" height="62" align="CENTER">
+                    <Font family="SYNC_TO_DEVICE" size="54" weight="NORMAL" color="#FFC8D8E4" />
+                </TimeText>
+            </DigitalClock>
+
+            <!-- Compact PT-BR date -->
+            <PartText x="110" y="148" width="260" height="24">
+                <Text align="CENTER">
+                    <Font family="SYNC_TO_DEVICE" size="15" weight="NORMAL" color="#FFB88228">
+                        <Template>%s %s %s
+                            <Parameter expression="[DAY_OF_WEEK_S]" />
+                            <Parameter expression="[DAY_Z]" />
+                            <Parameter expression="[MONTH_S]" />
+                        </Template>
+                    </Font>
+                </Text>
+            </PartText>
+
+            <!-- Discrete battery readout -->
+            <PartText x="150" y="368" width="180" height="24">
+                <Text align="CENTER">
+                    <Font family="SYNC_TO_DEVICE" size="14" weight="NORMAL" color="#FF5A9E6F">
+                        <Template>BAT %s%%<Parameter expression="[BATTERY_PERCENT]" /></Template>
+                    </Font>
+                </Text>
+            </PartText>
+        </Group>
+    </Scene>
+</WatchFace>

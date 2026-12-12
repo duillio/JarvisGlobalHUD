@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">JARVIS HUD Wear</string>
+    <string name="comp_weather">JARVIS • Meteorologia</string>
+    <string name="comp_usd">JARVIS • Dólar USD/BRL</string>
+    <string name="comp_btc">JARVIS • Bitcoin (BTC)</string>
+    <string name="comp_btc_spark">JARVIS • Minigráfico BTC</string>
+    <string name="comp_chart">JARVIS • Gráfico Dinâmico</string>
+    <string name="comp_rotating">JARVIS • Telemetria Rotativa</string>
+    <string name="comp_sync">JARVIS • Sincronização</string>
+</resources>

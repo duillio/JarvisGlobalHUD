@@ -1,0 +1,46 @@
+name: Android & Wear OS CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Validate Watch Face Format & Memory Footprint
+        run: |
+          javac -encoding UTF-8 scripts/WffMemoryValidator.java
+          java -cp scripts WffMemoryValidator .
+          rm -f scripts/*.class
+
+      - name: Run Unit Tests & Compile APKs
+        run: |
+          chmod +x gradlew
+          ./gradlew :shared:test :watchface:assembleDebug :wear-companion:assembleDebug :mobile-companion:assembleDebug --no-daemon
+
+      - name: Package APKs
+        run: |
+          mkdir -p dist
+          cp watchface/build/outputs/apk/debug/watchface-debug.apk dist/JarvisGlobalHUD-WatchFace.apk
+          cp wear-companion/build/outputs/apk/debug/wear-companion-debug.apk dist/JarvisGlobalHUD-WearCompanion.apk
+          cp mobile-companion/build/outputs/apk/debug/mobile-companion-debug.apk dist/JarvisGlobalHUD-MobileCompanion.apk
+
+      - name: Upload APK Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: JarvisGlobalHUD-APKs
+          path: dist/*.apk
