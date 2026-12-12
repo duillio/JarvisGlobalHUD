@@ -61,7 +61,7 @@
                 </PartImage>
 
                 <!-- Dynamic solar day/night terminator band shifted by UTC time -->
-                <PartImage x="0" y="0" width="320" height="156" alpha="160">
+                <PartImage x="0" y="0" width="320" height="156" alpha="150">
                     <Transform target="x" value="(([HOUR_0_23] * 60 + [MINUTE]) / 1440.0) * 160 - 80" />
                     <Image resource="hud_day_night_band" />
                 </PartImage>
@@ -69,15 +69,14 @@
                 <!-- Animations active in NORMAL & TURBO modes -->
                 <ListConfiguration id="anim_level">
                     <ListOption id="normal">
-                        <!-- Smooth declarative rotating radar sweep -->
                         <PartImage x="84" y="2" width="152" height="152" pivotX="0.5" pivotY="0.5" alpha="175" tintColor="[CONFIGURATION.theme.1]">
                             <Transform target="angle" value="([UTC_TIMESTAMP] / 16) % 360" />
                             <Image resource="hud_radar_sweep" />
                         </PartImage>
-                        <!-- Network particles & hub ripple sequence -->
                         <PartAnimatedImage x="0" y="0" width="320" height="156" alpha="220">
-                            <AnimationController play="ON_VISIBLE" repeat="TRUE" />
-                            <ImageResources>
+                            <AnimationController play="ON_VISIBLE" repeat="true" />
+                            <Thumbnail resource="anim_network_0" />
+                            <SequenceImages frameRate="8" loopCount="0">
                                 <Image resource="anim_network_0" />
                                 <Image resource="anim_network_1" />
                                 <Image resource="anim_network_2" />
@@ -86,19 +85,19 @@
                                 <Image resource="anim_network_5" />
                                 <Image resource="anim_network_6" />
                                 <Image resource="anim_network_7" />
-                            </ImageResources>
+                            </SequenceImages>
                         </PartAnimatedImage>
                     </ListOption>
 
                     <ListOption id="turbo">
-                        <!-- Faster dual-speed radar sweep + brighter particles + Brazil hub pulse -->
                         <PartImage x="84" y="2" width="152" height="152" pivotX="0.5" pivotY="0.5" alpha="225" tintColor="[CONFIGURATION.theme.1]">
                             <Transform target="angle" value="([UTC_TIMESTAMP] / 9) % 360" />
                             <Image resource="hud_radar_sweep" />
                         </PartImage>
                         <PartAnimatedImage x="0" y="0" width="320" height="156" alpha="255">
-                            <AnimationController play="ON_VISIBLE" repeat="TRUE" />
-                            <ImageResources>
+                            <AnimationController play="ON_VISIBLE" repeat="true" />
+                            <Thumbnail resource="anim_network_0" />
+                            <SequenceImages frameRate="12" loopCount="0">
                                 <Image resource="anim_network_0" />
                                 <Image resource="anim_network_1" />
                                 <Image resource="anim_network_2" />
@@ -107,7 +106,7 @@
                                 <Image resource="anim_network_5" />
                                 <Image resource="anim_network_6" />
                                 <Image resource="anim_network_7" />
-                            </ImageResources>
+                            </SequenceImages>
                         </PartAnimatedImage>
                         <!-- Sao Paulo / Brazil pulsing halo -->
                         <PartImage x="74" y="90" width="48" height="48" pivotX="0.5" pivotY="0.5" tintColor="[CONFIGURATION.theme.0]">
@@ -124,7 +123,7 @@
             <!-- TOP-LEFT: DIGITAL CLOCK (24H) + OPTIONAL SECONDS + DATE   -->
             <!-- ========================================================= -->
             <DigitalClock x="82" y="76" width="146" height="52">
-                <TimeText format="HH:mm" hourFormat="24" x="0" y="0" width="146" height="52" align="CENTER">
+                <TimeText format="hh:mm" hourFormat="24" x="0" y="0" width="146" height="52" align="CENTER">
                     <Font family="SYNC_TO_DEVICE" size="42" weight="BOLD" color="#FFFFFFFF" />
                 </TimeText>
             </DigitalClock>
@@ -145,11 +144,7 @@
             <PartText x="82" y="133" width="146" height="22">
                 <Text align="CENTER">
                     <Font family="SYNC_TO_DEVICE" size="14" weight="BOLD" color="[CONFIGURATION.theme.0]">
-                        <Template>%s %s %s
-                            <Parameter expression="[DAY_OF_WEEK_S]" />
-                            <Parameter expression="[DAY_Z]" />
-                            <Parameter expression="[MONTH_S]" />
-                        </Template>
+                        <Template>%s %s %s<Parameter expression="[DAY_OF_WEEK_S]" /><Parameter expression="[DAY_Z]" /><Parameter expression="[MONTH_S]" /></Template>
                     </Font>
                 </Text>
             </PartText>
@@ -168,11 +163,10 @@
                     </Font>
                 </Text>
             </PartText>
-            <!-- Dynamic Battery Bar with 3-tier color (>50% green, 20-50% yellow, <20% red) -->
             <Condition>
                 <Expressions>
-                    <Expression name="batt_high">[BATTERY_PERCENT] &gt; 50</Expression>
-                    <Expression name="batt_mid">[BATTERY_PERCENT] &gt;= 20 &amp;&amp; [BATTERY_PERCENT] &lt;= 50</Expression>
+                    <Expression name="batt_high"><![CDATA[[BATTERY_PERCENT] > 50]]></Expression>
+                    <Expression name="batt_mid"><![CDATA[[BATTERY_PERCENT] >= 20 && [BATTERY_PERCENT] <= 50]]></Expression>
                 </Expressions>
                 <Compare expression="batt_high">
                     <PartDraw x="342" y="80" width="60" height="12">
@@ -208,19 +202,19 @@
             </PartImage>
             <Condition>
                 <Expressions>
-                    <Expression name="hr_valid">[HEALTH.HEART_RATE] &gt; 0</Expression>
+                    <Expression name="hr_valid"><![CDATA[[HEART_RATE] > 0]]></Expression>
                 </Expressions>
                 <Compare expression="hr_valid">
                     <PartText x="263" y="106" width="78" height="18">
                         <Text align="START">
                             <Font family="SYNC_TO_DEVICE" size="11" weight="BOLD" color="#FFFFFFFF">
-                                <Template>FC %s<Parameter expression="[HEALTH.HEART_RATE]" /></Template>
+                                <Template>FC %s<Parameter expression="round([HEART_RATE])" /></Template>
                             </Font>
                         </Text>
                     </PartText>
                     <PartDraw x="342" y="108" width="60" height="12">
                         <Rectangle x="0" y="0" width="60" height="12">
-                            <Transform target="width" value="clamp(([HEALTH.HEART_RATE] / 180.0) * 60, 4, 60)" />
+                            <Transform target="width" value="clamp(([HEART_RATE] / 180.0) * 60, 4, 60)" />
                             <Fill color="#FFFF8C1A" />
                         </Rectangle>
                     </PartDraw>
@@ -243,13 +237,13 @@
             <PartText x="263" y="134" width="78" height="18">
                 <Text align="START">
                     <Font family="SYNC_TO_DEVICE" size="11" weight="BOLD" color="#FFFFFFFF">
-                        <Template>%s<Parameter expression="[HEALTH.STEP_COUNT]" /></Template>
+                        <Template>%s<Parameter expression="[STEP_COUNT]" /></Template>
                     </Font>
                 </Text>
             </PartText>
             <PartDraw x="342" y="136" width="60" height="12">
                 <Rectangle x="0" y="0" width="60" height="12">
-                    <Transform target="width" value="clamp(([HEALTH.STEP_COUNT] / 10000.0) * 60, 2, 60)" />
+                    <Transform target="width" value="clamp(([STEP_COUNT] / 10000.0) * 60, 2, 60)" />
                     <Fill color="[CONFIGURATION.theme.1]" />
                 </Rectangle>
             </PartDraw>
@@ -260,7 +254,7 @@
             <PartImage x="38" y="216" width="22" height="22">
                 <Image resource="ic_hud_rain" />
             </PartImage>
-            <ComplicationSlot x="58" y="208" width="52" height="48" slotId="1" name="slot_weather" supportedTypes="SHORT_TEXT">
+            <ComplicationSlot x="58" y="208" width="52" height="48" slotId="1" name="slot_weather" displayName="slot_weather" supportedTypes="SHORT_TEXT EMPTY" isCustomizable="TRUE">
                 <BoundingBox x="0" y="0" width="52" height="48" />
                 <DefaultProviderPolicy
                     primaryProvider="com.duillio.jarvisglobalhud/com.duillio.jarvisglobalhud.wear.complications.WeatherComplicationService"
@@ -291,7 +285,7 @@
             <PartImage x="38" y="278" width="20" height="20">
                 <Image resource="ic_hud_usd" />
             </PartImage>
-            <ComplicationSlot x="56" y="268" width="54" height="48" slotId="2" name="slot_usd" supportedTypes="SHORT_TEXT">
+            <ComplicationSlot x="56" y="268" width="54" height="48" slotId="2" name="slot_usd" displayName="slot_usd" supportedTypes="SHORT_TEXT EMPTY" isCustomizable="TRUE">
                 <BoundingBox x="0" y="0" width="54" height="48" />
                 <DefaultProviderPolicy
                     primaryProvider="com.duillio.jarvisglobalhud/com.duillio.jarvisglobalhud.wear.complications.UsdComplicationService"
@@ -322,7 +316,7 @@
             <PartImage x="372" y="211" width="18" height="18">
                 <Image resource="ic_hud_btc" />
             </PartImage>
-            <ComplicationSlot x="368" y="208" width="76" height="66" slotId="3" name="slot_btc" supportedTypes="SHORT_TEXT LONG_TEXT">
+            <ComplicationSlot x="368" y="208" width="76" height="66" slotId="3" name="slot_btc" displayName="slot_btc" supportedTypes="SHORT_TEXT LONG_TEXT EMPTY" isCustomizable="TRUE">
                 <BoundingBox x="0" y="0" width="76" height="66" />
                 <DefaultProviderPolicy
                     primaryProvider="com.duillio.jarvisglobalhud/com.duillio.jarvisglobalhud.wear.complications.BtcComplicationService"
@@ -357,7 +351,7 @@
             </ComplicationSlot>
 
             <!-- BTC Mini Sparkline Slot (ID 4) -->
-            <ComplicationSlot x="370" y="274" width="72" height="30" slotId="4" name="slot_btc_spark" supportedTypes="SMALL_IMAGE">
+            <ComplicationSlot x="370" y="274" width="72" height="30" slotId="4" name="slot_btc_spark" displayName="slot_btc_spark" supportedTypes="SMALL_IMAGE EMPTY" isCustomizable="TRUE">
                 <BoundingBox x="0" y="0" width="72" height="30" />
                 <DefaultProviderPolicy
                     primaryProvider="com.duillio.jarvisglobalhud/com.duillio.jarvisglobalhud.wear.complications.BtcSparklineComplicationService"
@@ -377,7 +371,7 @@
             <PartImage x="130" y="312" width="220" height="36" alpha="165">
                 <Image resource="hud_bars_deco" />
             </PartImage>
-            <ComplicationSlot x="130" y="312" width="220" height="36" slotId="5" name="slot_chart" supportedTypes="SMALL_IMAGE">
+            <ComplicationSlot x="130" y="312" width="220" height="36" slotId="5" name="slot_chart" displayName="slot_chart" supportedTypes="SMALL_IMAGE EMPTY" isCustomizable="TRUE">
                 <BoundingBox x="0" y="0" width="220" height="36" />
                 <DefaultProviderPolicy
                     primaryProvider="com.duillio.jarvisglobalhud/com.duillio.jarvisglobalhud.wear.complications.DynamicChartComplicationService"
@@ -397,7 +391,7 @@
             <PartImage x="76" y="365" width="20" height="20">
                 <Image resource="ic_hud_globe" />
             </PartImage>
-            <ComplicationSlot x="98" y="356" width="90" height="40" slotId="6" name="slot_rotating" supportedTypes="SHORT_TEXT LONG_TEXT">
+            <ComplicationSlot x="98" y="356" width="90" height="40" slotId="6" name="slot_rotating" displayName="slot_rotating" supportedTypes="SHORT_TEXT LONG_TEXT EMPTY" isCustomizable="TRUE">
                 <BoundingBox x="0" y="0" width="90" height="40" />
                 <DefaultProviderPolicy
                     primaryProvider="com.duillio.jarvisglobalhud/com.duillio.jarvisglobalhud.wear.complications.RotatingTelemetryComplicationService"
@@ -435,7 +429,7 @@
             <PartImage x="196" y="365" width="18" height="18">
                 <Image resource="ic_hud_sync" />
             </PartImage>
-            <ComplicationSlot x="216" y="356" width="88" height="40" slotId="7" name="slot_sync" supportedTypes="SHORT_TEXT">
+            <ComplicationSlot x="216" y="356" width="88" height="40" slotId="7" name="slot_sync" displayName="slot_sync" supportedTypes="SHORT_TEXT EMPTY" isCustomizable="TRUE">
                 <BoundingBox x="0" y="0" width="88" height="40" />
                 <DefaultProviderPolicy
                     primaryProvider="com.duillio.jarvisglobalhud/com.duillio.jarvisglobalhud.wear.complications.SyncStatusComplicationService"
@@ -470,8 +464,9 @@
                             </Font>
                         </Text>
                     </PartText>
-                    <DigitalClock x="310" y="373" width="96" height="22" timeZone="UTC">
-                        <TimeText format="HH:mm" hourFormat="24" x="0" y="0" width="96" height="22" align="CENTER">
+                    <DigitalClock x="310" y="373" width="96" height="22">
+                        <Localization timeZone="UTC" />
+                        <TimeText format="hh:mm" hourFormat="24" x="0" y="0" width="96" height="22" align="CENTER">
                             <Font family="SYNC_TO_DEVICE" size="14" weight="BOLD" color="[CONFIGURATION.theme.0]" />
                         </TimeText>
                     </DigitalClock>
@@ -484,8 +479,9 @@
                             </Font>
                         </Text>
                     </PartText>
-                    <DigitalClock x="310" y="373" width="96" height="22" timeZone="America/New_York">
-                        <TimeText format="HH:mm" hourFormat="24" x="0" y="0" width="96" height="22" align="CENTER">
+                    <DigitalClock x="310" y="373" width="96" height="22">
+                        <Localization timeZone="America/New_York" />
+                        <TimeText format="hh:mm" hourFormat="24" x="0" y="0" width="96" height="22" align="CENTER">
                             <Font family="SYNC_TO_DEVICE" size="14" weight="BOLD" color="[CONFIGURATION.theme.0]" />
                         </TimeText>
                     </DigitalClock>
@@ -498,8 +494,9 @@
                             </Font>
                         </Text>
                     </PartText>
-                    <DigitalClock x="310" y="373" width="96" height="22" timeZone="Europe/London">
-                        <TimeText format="HH:mm" hourFormat="24" x="0" y="0" width="96" height="22" align="CENTER">
+                    <DigitalClock x="310" y="373" width="96" height="22">
+                        <Localization timeZone="Europe/London" />
+                        <TimeText format="hh:mm" hourFormat="24" x="0" y="0" width="96" height="22" align="CENTER">
                             <Font family="SYNC_TO_DEVICE" size="14" weight="BOLD" color="[CONFIGURATION.theme.0]" />
                         </TimeText>
                     </DigitalClock>
@@ -524,7 +521,7 @@
 
             <!-- High-legibility dimmed digital clock -->
             <DigitalClock x="90" y="84" width="300" height="62">
-                <TimeText format="HH:mm" hourFormat="24" x="0" y="0" width="300" height="62" align="CENTER">
+                <TimeText format="hh:mm" hourFormat="24" x="0" y="0" width="300" height="62" align="CENTER">
                     <Font family="SYNC_TO_DEVICE" size="54" weight="NORMAL" color="#FFC8D8E4" />
                 </TimeText>
             </DigitalClock>
@@ -533,11 +530,7 @@
             <PartText x="110" y="148" width="260" height="24">
                 <Text align="CENTER">
                     <Font family="SYNC_TO_DEVICE" size="15" weight="NORMAL" color="#FFB88228">
-                        <Template>%s %s %s
-                            <Parameter expression="[DAY_OF_WEEK_S]" />
-                            <Parameter expression="[DAY_Z]" />
-                            <Parameter expression="[MONTH_S]" />
-                        </Template>
+                        <Template>%s %s %s<Parameter expression="[DAY_OF_WEEK_S]" /><Parameter expression="[DAY_Z]" /><Parameter expression="[MONTH_S]" /></Template>
                     </Font>
                 </Text>
             </PartText>
